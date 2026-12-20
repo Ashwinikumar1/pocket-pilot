@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- Pocket Pilot: current (deployed) architecture. Render:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+       --hide-scrollbars --force-device-scale-factor=2 --window-size=1600,800 \
+       --screenshot=docs/architecture/current_architecture.png docs/architecture/current_architecture.html -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1600px; height: 800px; background: #f4f6fb; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1f2937; position: relative; }
+  .title { position: absolute; left: 36px; top: 22px; font-size: 22px; font-weight: 700; color: #111827; }
+  .title span { font-weight: 500; color: #6b7280; font-size: 16px; margin-left: 10px; }
+  .panel { position: absolute; border-radius: 14px; }
+  .phone { left: 30px; top: 150px; width: 380px; height: 630px; border: 2px solid #34a853; background: #f1faf3; }
+  .gcp { left: 470px; top: 70px; width: 1100px; height: 710px; border: 2px solid #4285f4; background: #f5f9ff; }
+  .ptitle { position: absolute; left: 0; right: 0; top: 0; padding: 10px 16px; font-weight: 700; font-size: 15px; border-radius: 12px 12px 0 0; }
+  .phone .ptitle { background: #dff3e4; color: #137333; }
+  .gcp .ptitle { background: #e3edff; color: #1a56c4; }
+  .card { position: absolute; background: #fff; border-radius: 12px; border: 1.5px solid #d6dbe6; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .card h3 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .card h4 { font-size: 12.5px; font-weight: 600; margin: 2px 0 6px 30px; }
+  .card ul { list-style: none; margin-left: 30px; }
+  .card li { font-size: 12.5px; line-height: 1.55; color: #374151; }
+  .card li::before { content: "• "; color: #9ca3af; }
+  .ic { width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; flex: none; }
+  .g { border-color: #34a853; } .g h4 { color: #137333; } .g .ic { background: #34a853; }
+  .b { border-color: #4285f4; } .b h4 { color: #1a56c4; } .b .ic { background: #4285f4; }
+  .o { border-color: #f29900; } .o h4 { color: #b06000; } .o .ic { background: #f29900; }
+  .p { border-color: #a142f4; } .p h4 { color: #7627bb; } .p .ic { background: #a142f4; }
+  .n { border-color: #c5cbd8; } .n h4 { color: #4b5563; } .n .ic { background: #6b7280; }
+  .user { left: 30px; top: 62px; width: 380px; }
+  svg { position: absolute; left: 0; top: 0; }
+  .lbl { position: absolute; font-size: 12px; font-weight: 600; background: #fff; padding: 3px 8px; border-radius: 8px; border: 1px solid #e5e7eb; }
+  .badge { position: absolute; right: 18px; top: 9px; font-size: 12px; font-weight: 600; color: #1a56c4; background: #fff; border: 1px solid #c7d7fb; border-radius: 10px; padding: 3px 10px; }
+</style>
+</head>
+<body>
+  <div class="title">Pocket Pilot · Architecture today <span>what's deployed and running</span></div>
+
+  <div class="card n user"><h3><span class="ic">👤</span>Voice user</h3><h4>Live, interruptible speech in and out</h4></div>
+
+  <!-- Phone -->
+  <div class="panel phone"><div class="ptitle">📱 Android phone · Pocket Pilot (2 MB)</div></div>
+  <div class="card g" style="left:50px; top:200px; width:340px;">
+    <h3><span class="ic">🎙</span>AgentSessionService</h3><h4>Foreground audio + cloud link</h4>
+    <ul><li>Mic 16 kHz up · speaker 24 kHz down</li><li>Echo cancellation · barge-in flush</li><li>"Listening" notification with Stop</li><li>One outbound WebSocket (OkHttp)</li></ul>
+  </div>
+  <div class="card g" style="left:50px; top:410px; width:340px;">
+    <h3><span class="ic">🔌</span>MCP server core</h3><h4>13 JSON-RPC tools · on device</h4>
+    <ul><li>initialize · tools/list · tools/call</li><li>Protected-screen detection + refusal</li><li>Input validation · one action at a time</li><li>Same core for dev (loopback) and cloud</li></ul>
+  </div>
+  <div class="card g" style="left:50px; top:620px; width:340px;">
+    <h3><span class="ic">♿</span>AccessibilityService</h3><h4>The body's eyes and hands</h4>
+    <ul><li>Read UI tree · tap · type · scroll</li><li>Open apps and links</li><li>Screenshot fallback (Android 11+)</li></ul>
+  </div>
+
+  <!-- Google Cloud -->
+  <div class="panel gcp"><div class="ptitle">☁️ Google Cloud · single region (us-central1) · private by default</div><div class="badge">min-instances 0 · free when idle</div></div>
+
+  <div class="card n" style="left:500px; top:125px; width:240px;">
+    <h3><span class="ic">🛠</span>Cloud Build</h3><h4>gcloud run deploy --source</h4><ul><li>Builds the container image</li></ul>
+  </div>
+  <div class="card n" style="left:760px; top:125px; width:240px;">
+    <h3><span class="ic">📦</span>Artifact Registry</h3><h4>Container images</h4><ul><li>Image for each revision</li></ul>
+  </div>
+
+  <div class="card o" style="left:500px; top:300px; width:300px;">
+    <h3><span class="ic">🛡</span>Cloud Run IAM</h3><h4>No public access</h4>
+    <ul><li>Google ID token checked at the edge</li><li>Sent as X-Serverless-Authorization</li><li>TLS · phone dials out (works behind NAT)</li></ul>
+  </div>
+
+  <div class="card b" style="left:860px; top:270px; width:360px;">
+    <h3><span class="ic">▶</span>Cloud Run</h3><h4>voice_agent_server · us-central1</h4>
+    <ul><li>/phone channel: device-token auth</li><li>ADK run_live() · phone_agent</li><li>before_tool guard · tool allowlist</li><li>MCP over the phone's socket</li><li>60-min WebSockets · session affinity</li><li>CPU always on · max 1 instance</li></ul>
+  </div>
+
+  <div class="card p" style="left:1290px; top:125px; width:260px;">
+    <h3><span class="ic">✦</span>Gemini Live</h3><h4>Vertex AI · gemini-3.8-live</h4>
+    <ul><li>Bidirectional audio</li><li>Screenshots as image frames</li><li>Tool calls mid-conversation</li><li>No API keys (service account)</li></ul>
+  </div>
+
+  <div class="card n" style="left:500px; top:560px; width:240px;">
+    <h3><span class="ic">🔑</span>Secret Manager</h3><h4>Never printed or logged</h4><ul><li>Device token</li><li>Mounted at deploy, readable only by the service</li></ul>
+  </div>
+  <div class="card n" style="left:760px; top:560px; width:240px;">
+    <h3><span class="ic">👥</span>IAM</h3><h4>Least-privilege service account</h4><ul><li>Vertex AI user</li><li>Secret accessor · telemetry writer</li></ul>
+  </div>
+
+  <div class="card b" style="left:1290px; top:470px; width:260px;">
+    <h3><span class="ic">📈</span>Cloud Trace + Monitoring</h3><h4>OpenTelemetry</h4><ul><li>Span per model turn</li><li>Time-to-first-audio histogram</li></ul>
+  </div>
+  <div class="card b" style="left:1290px; top:660px; width:260px;">
+    <h3><span class="ic">📜</span>Cloud Logging</h3><h4>Server logs</h4><ul><li>Session and tool activity</li><li>No tokens or audio logged</li></ul>
+  </div>
+
+  <!-- Arrows -->
+  <svg width="1600" height="800">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker>
+      <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e37400"/></marker>
+      <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4285f4"/></marker>
+      <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#188038"/></marker>
+    </defs>
+    <path d="M220,118 L220,196" stroke="#4285f4" stroke-width="2" fill="none" marker-end="url(#ab)"/>
+    <path d="M390,290 C440,290 450,350 496,350" stroke="#e37400" stroke-width="3" fill="none" marker-end="url(#ao)"/>
+    <path d="M800,360 L856,360" stroke="#e37400" stroke-width="3" fill="none" marker-end="url(#ao)"/>
+    <path d="M860,440 C700,470 520,480 394,488" stroke="#188038" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#ag)"/>
+    <path d="M1220,320 C1250,300 1260,220 1286,215" stroke="#4285f4" stroke-width="2.5" fill="none" marker-end="url(#ab)"/>
+    <path d="M220,595 L220,616" stroke="#188038" stroke-width="2" fill="none" marker-end="url(#ag)"/>
+    <path d="M220,385 L220,406" stroke="#188038" stroke-width="2" fill="none" marker-end="url(#ag)"/>
+    <path d="M1000,170 C1030,190 1040,240 1040,266" stroke="#9ca3af" stroke-width="1.8" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+    <path d="M740,170 L756,170" stroke="#9ca3af" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+    <path d="M1220,450 C1250,500 1260,520 1286,525" stroke="#9ca3af" stroke-width="1.8" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+    <path d="M1220,500 C1250,640 1260,700 1286,712" stroke="#9ca3af" stroke-width="1.8" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+    <path d="M740,585 C820,560 880,520 905,462" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="3 4" fill="none" marker-end="url(#a)"/>
+    <path d="M900,558 C915,520 930,490 945,462" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="3 4" fill="none" marker-end="url(#a)"/>
+  </svg>
+
+  <div class="lbl" style="left:232px; top:122px; color:#1a56c4;">speech</div>
+  <div class="lbl" style="left:395px; top:255px; color:#b06000;">One outbound WSS<br>audio ↑↓ + MCP</div>
+  <div class="lbl" style="left:560px; top:503px; color:#137333;">tools/call ⇄ results · same socket</div>
+  <div class="lbl" style="left:1205px; top:240px; color:#1a56c4;">bidi audio<br>+ frames</div>
+  <div class="lbl" style="left:1010px; top:208px; color:#6b7280;">image</div>
+  <div class="lbl" style="left:1225px; top:560px; color:#6b7280;">OTel</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+__pycache__/
+.venv/
+.env
+
+# Voice agent: call transcripts can contain screen content (PII). Never commit.
+transcripts/
+*.wav
+
+# Raw screen recordings contain personal data (email address, OTP). Never commit.
+actual_recording/
+
+
+# Stray package caches created inside the project. Never commit.
+/~/
+voice_agent_server/~/
+*.apk
+

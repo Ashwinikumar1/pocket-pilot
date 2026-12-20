@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pocket Pilot</string>
+    <string name="accessibility_service_label">Pocket Pilot control</string>
+    <string name="accessibility_service_description">Lets Pocket Pilot read what is on screen and tap, type, scroll and open apps on your behalf when you ask it to. Screen content is only sent to the agent you connect to.</string>
+</resources>
