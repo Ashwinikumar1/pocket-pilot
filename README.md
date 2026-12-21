@@ -1,6 +1,6 @@
 # Pocket Pilot
 
-**A voice agent that controls your entire Android phone.** You talk; it sees the screen, taps, types, scrolls and opens apps, and talks back while it works.
+**A voice agent that controls your entire Android phone.** You talk it sees the screen, taps, types, scrolls and opens apps, and talks back while it works.
 
 A **2 MB Android app** is the *body*: it sees, listens, speaks, acts, and carries the safety reflexes. **Gemini Live on Google Cloud** is the *brain*. They speak **MCP**, an open standard, so the brain is swappable: cloud today, a small on-device model tomorrow, with no change to the app.
 
